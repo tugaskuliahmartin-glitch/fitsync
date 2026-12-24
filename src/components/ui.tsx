@@ -1,7 +1,9 @@
 import { Colors, Radius, Spacing } from "@/constants/theme";
+import type { Option } from "@/data/options";
 import { ReactNode, useState } from "react";
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -22,15 +24,18 @@ export function Screen({
 }) {
   return (
     <SafeAreaView style={s.screen}>
-      <ScrollView
-        contentContainerStyle={[
-          s.content,
-          center && { flexGrow: 1, justifyContent: "center" },
-        ]}
-        keyboardShouldPersistTaps="handled"
-      >
-        {children}
-      </ScrollView>
+      {/* Sejak Android edge-to-edge, layar tidak mengecil sendiri saat keyboard muncul */}
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        <ScrollView
+          contentContainerStyle={[
+            s.content,
+            center && { flexGrow: 1, justifyContent: "center" },
+          ]}
+          keyboardShouldPersistTaps="handled"
+        >
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -148,8 +153,10 @@ export const LinkText = ({
 export function Field({
   label,
   secureTextEntry,
+  error,
+  suffix,
   ...props
-}: TextInputProps & { label: string }) {
+}: TextInputProps & { label: string; error?: string; suffix?: string }) {
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
   return (
@@ -158,13 +165,20 @@ export function Field({
       <View
         style={[
           s.inputWrap,
-          { borderColor: focused ? Colors.primary : Colors.border },
+          {
+            borderColor: error
+              ? Colors.danger
+              : focused
+                ? Colors.primary
+                : Colors.border,
+          },
           focused && { borderWidth: 2 },
         ]}
       >
         <TextInput
           placeholderTextColor={Colors.muted}
           autoCapitalize="none"
+          accessibilityLabel={label}
           style={s.input}
           secureTextEntry={secureTextEntry && hidden}
           onFocus={() => setFocused(true)}
@@ -176,7 +190,68 @@ export function Field({
             <Text style={s.toggle}>{hidden ? "Lihat" : "Sembunyi"}</Text>
           </Pressable>
         ) : null}
+        {suffix ? <Text style={s.suffix}>{suffix}</Text> : null}
       </View>
+      {error ? <Text style={s.fieldError}>{error}</Text> : null}
+    </View>
+  );
+}
+
+/** Memilih satu dari beberapa pilihan. row=true menjajarkan pilihan ke samping. */
+export function Choice<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  error,
+  row = false,
+}: {
+  label: string;
+  options: Option<T>[];
+  value: T | null;
+  onChange: (value: T) => void;
+  error?: string;
+  row?: boolean;
+}) {
+  return (
+    <View style={{ gap: Spacing.xs }}>
+      <Text style={s.label}>{label}</Text>
+      <View
+        accessibilityRole="radiogroup"
+        style={{ flexDirection: row ? "row" : "column", gap: Spacing.sm }}
+      >
+        {options.map((o) => {
+          const selected = o.value === value;
+          return (
+            <Pressable
+              key={o.value}
+              onPress={() => onChange(o.value)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              style={[
+                s.option,
+                row && { flex: 1 },
+                error ? { borderColor: Colors.danger } : null,
+                selected && {
+                  borderColor: Colors.primary,
+                  backgroundColor: Colors.accentSoft,
+                },
+              ]}
+            >
+              <View
+                style={[s.radio, selected && { borderColor: Colors.primary }]}
+              >
+                {selected ? <View style={s.radioDot} /> : null}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={s.optionLabel}>{o.label}</Text>
+                {o.hint ? <Text style={s.optionHint}>{o.hint}</Text> : null}
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+      {error ? <Text style={s.fieldError}>{error}</Text> : null}
     </View>
   );
 }
@@ -221,4 +296,35 @@ const s = StyleSheet.create({
     fontWeight: "700",
     paddingLeft: 10,
   },
+  suffix: { color: Colors.muted, fontSize: 15, paddingLeft: 10 },
+  fieldError: { color: Colors.danger, fontSize: 13 },
+  option: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 48,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderRadius: 12,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
+  },
+  radio: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: Colors.muted,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  radioDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: Colors.primary,
+  },
+  optionLabel: { color: Colors.text, fontSize: 15, fontWeight: "600" },
+  optionHint: { color: Colors.muted, fontSize: 13 },
 });

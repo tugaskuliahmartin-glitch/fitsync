@@ -21,6 +21,8 @@ const STORE: Record<string, string> = {
     "Server Firestore tidak dapat dijangkau. Periksa koneksi internet.",
   unauthenticated: "Sesi login berakhir. Silakan masuk lagi.",
   "failed-precondition": "Konfigurasi Firestore belum lengkap.",
+  timeout:
+    "Server tidak menjawab. Periksa koneksi internet, lalu tekan simpan lagi.",
 };
 
 /** Mengubah galat Firebase menjadi pesan bahasa Indonesia, lengkap dengan kode untuk diagnosis */
