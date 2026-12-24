@@ -6,6 +6,37 @@ export const toKey = (d: Date) =>
 
 export const todayKey = () => toKey(new Date());
 
+const DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const MONTHS = [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
+];
+
+/** Contoh: Jumat, 25 Desember 2026 */
+export const longDate = (d: Date) =>
+  `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+
+/** 2026-12-25 menjadi 25/12, untuk label grafik */
+export const shortDate = (key: string) => `${key.slice(8)}/${key.slice(5, 7)}`;
+
+/** Tanggal hari Senin pada minggu yang sama. Dipakai untuk ringkasan mingguan. */
+export function weekStartKey(d: Date): string {
+  const sinceMonday = (d.getDay() + 6) % 7;
+  return toKey(
+    new Date(d.getFullYear(), d.getMonth(), d.getDate() - sinceMonday),
+  );
+}
+
 /** Merapikan ketikan pengguna: 15062006 menjadi 15-06-2006 */
 export function maskDate(text: string): string {
   const d = text.replace(/\D/g, "").slice(0, 8);

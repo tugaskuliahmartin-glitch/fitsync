@@ -17,7 +17,7 @@ export const isProfileComplete = (p: Profile | null): p is Profile =>
   !!p && p.profileComplete === true;
 
 /** Tanpa internet, Firestore menunggu tanpa batas dan tidak memberi galat. Batas waktu ini yang memunculkan pesan. */
-function withTimeout<T>(work: Promise<T>, ms = 15000): Promise<T> {
+export function withTimeout<T>(work: Promise<T>, ms = 15000): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;
   const limit = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject({ code: "timeout" }), ms);

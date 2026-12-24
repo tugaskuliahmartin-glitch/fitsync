@@ -25,3 +25,17 @@ export type Profile = {
   stage: StageId;
   profileComplete: boolean; // true setelah formulir pertama disimpan
 };
+
+/**
+ * Catatan harian. Semuanya punya uid (pemilik) dan date (YYYY-MM-DD).
+ * Baru kolom yang dibaca Beranda; kolom lain ditambah saat menunya dibuat.
+ */
+export type BodyLog = { uid: string; date: string; weightKg: number };
+export type MealLog = { uid: string; date: string; kcal: number };
+export type WorkoutLog = { uid: string; date: string };
+export type ActivitySession = {
+  uid: string;
+  date: string;
+  durationSec: number;
+  distanceM: number;
+};

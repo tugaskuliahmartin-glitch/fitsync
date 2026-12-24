@@ -1,23 +1,59 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
+    function signedIn() {
+      return request.auth != null;
+    }
+    // Data yang sudah tersimpan adalah milik pengguna yang login
+    function owns() {
+      return signedIn() && resource.data.uid == request.auth.uid;
+    }
+    // Data yang akan ditulis adalah milik pengguna yang login
+    function ownsNew() {
+      return signedIn() && request.resource.data.uid == request.auth.uid;
+    }
+    // Membaca satu dokumen: boleh juga bila dokumennya belum ada
+    function canGet() {
+      return signedIn() && (resource == null || resource.data.uid == request.auth.uid);
+    }
 
     match /users/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
 
-    match /{col}/{id} {
-      allow read, delete: if signedIn()
-        && col in ['body_logs', 'workout_logs', 'meal_logs', 'activity_sessions', 'reminders']
-        && (resource == null || resource.data.uid == request.auth.uid);
-      allow create: if signedIn()
-        && col in ['body_logs', 'workout_logs', 'meal_logs', 'activity_sessions', 'reminders']
-        && request.resource.data.uid == request.auth.uid;
-      allow update: if signedIn()
-        && col in ['body_logs', 'workout_logs', 'meal_logs', 'activity_sessions', 'reminders']
-        && resource.data.uid == request.auth.uid
-        && request.resource.data.uid == request.auth.uid;
+    match /body_logs/{id} {
+      allow get: if canGet();
+      allow list, delete: if owns();
+      allow create: if ownsNew();
+      allow update: if owns() && ownsNew();
+    }
+
+    match /workout_logs/{id} {
+      allow get: if canGet();
+      allow list, delete: if owns();
+      allow create: if ownsNew();
+      allow update: if owns() && ownsNew();
+    }
+
+    match /meal_logs/{id} {
+      allow get: if canGet();
+      allow list, delete: if owns();
+      allow create: if ownsNew();
+      allow update: if owns() && ownsNew();
+    }
+
+    match /activity_sessions/{id} {
+      allow get: if canGet();
+      allow list, delete: if owns();
+      allow create: if ownsNew();
+      allow update: if owns() && ownsNew();
+    }
+
+    match /reminders/{id} {
+      allow get: if canGet();
+      allow list, delete: if owns();
+      allow create: if ownsNew();
+      allow update: if owns() && ownsNew();
     }
   }
 }

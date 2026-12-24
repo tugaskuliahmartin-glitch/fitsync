@@ -14,16 +14,25 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-/** Kerangka layar. center=true dipakai layar login dan registrasi agar isinya di tengah. */
+/**
+ * Kerangka layar.
+ * center=true dipakai layar login dan registrasi agar isinya di tengah.
+ * tab=true dipakai layar di dalam menu bawah, karena jarak bawahnya sudah diurus menu itu.
+ */
 export function Screen({
   children,
   center = false,
+  tab = false,
 }: {
   children: ReactNode;
   center?: boolean;
+  tab?: boolean;
 }) {
   return (
-    <SafeAreaView style={s.screen}>
+    <SafeAreaView
+      style={s.screen}
+      edges={tab ? ["top", "left", "right"] : undefined}
+    >
       {/* Sejak Android edge-to-edge, layar tidak mengecil sendiri saat keyboard muncul */}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView
@@ -64,6 +73,32 @@ export const Body = ({
 export const Card = ({ children }: { children: ReactNode }) => (
   <View style={s.card}>{children}</View>
 );
+
+/** Bar progres. Nilai di atas target tetap ditampilkan penuh. */
+export function Progress({
+  value,
+  max,
+  color = Colors.primary,
+  track = Colors.accentSoft,
+}: {
+  value: number;
+  max: number;
+  color?: string;
+  track?: string;
+}) {
+  const percent = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(percent) }}
+      style={[s.track, { backgroundColor: track }]}
+    >
+      <View
+        style={[s.fill, { width: `${percent}%`, backgroundColor: color }]}
+      />
+    </View>
+  );
+}
 
 /** Pesan galat atau info di dalam kotak berwarna */
 export function Notice({
@@ -270,6 +305,8 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
+  track: { height: 10, borderRadius: 5, overflow: "hidden" },
+  fill: { height: 10, borderRadius: 5 },
   notice: { borderWidth: 1, borderRadius: 10, padding: 12 },
   btn: {
     paddingVertical: 14,
@@ -289,7 +326,13 @@ const s = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 14,
   },
-  input: { flex: 1, color: Colors.text, fontSize: 16, paddingVertical: 12 },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    color: Colors.text,
+    fontSize: 16,
+    paddingVertical: 12,
+  },
   toggle: {
     color: Colors.primaryDark,
     fontSize: 13,
@@ -301,10 +344,10 @@ const s = StyleSheet.create({
   option: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 8,
     minHeight: 48,
     paddingVertical: 10,
-    paddingHorizontal: 12,
+    paddingHorizontal: 9,
     borderWidth: 1,
     borderRadius: 12,
     borderColor: Colors.border,

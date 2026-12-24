@@ -1,4 +1,5 @@
-import type { ActivityLevel, Sex } from "@/backend/types";
+import type { ActivityLevel, Goal, Profile, Sex } from "@/backend/types";
+import { ageFrom } from "./date";
 
 /** Faktor aktivitas (makalah, tabel subbab 2.4.3) */
 export const ACTIVITY_FACTOR: Record<ActivityLevel, number> = {
@@ -31,4 +32,24 @@ export function bmiCategory(value: number): string {
   if (value < 23) return "Normal";
   if (value < 25) return "Berat badan lebih";
   return "Obesitas";
+}
+
+/** Keputusan desain (makalah 3.3.4 poin 4): surplus 10%, defisit 15% */
+export const GOAL_ADJUST: Record<Goal, number> = {
+  bulking: 0.1,
+  cutting: -0.15,
+  maintenance: 0,
+};
+
+/** Keputusan desain: target kalori tidak pernah di bawah angka ini */
+export const MIN_KCAL: Record<Sex, number> = { male: 1500, female: 1200 };
+
+/** Target kalori harian dari profil. Hanya di sini dihitung, agar angkanya sama di semua layar. */
+export function targetKcal(p: Profile, today = new Date()): number {
+  const base = bmr(p.sex, p.weightKg, p.heightCm, ageFrom(p.birthDate, today));
+  // Pengguna yang sudah kurus tidak diberi defisit walau memilih Kurangi lemak
+  const underweight = bmi(p.weightKg, p.heightCm) < 18.5;
+  const adjust = p.goal === "cutting" && underweight ? 0 : GOAL_ADJUST[p.goal];
+  const target = tdee(base, p.activity) * (1 + adjust);
+  return Math.round(Math.max(target, MIN_KCAL[p.sex]));
 }
