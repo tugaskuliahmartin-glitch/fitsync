@@ -1,4 +1,5 @@
-import { ReactNode } from "react";
+import { Colors, Radius, Spacing } from "@/constants/theme";
+import { ReactNode, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -10,20 +11,22 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Colors, Radius, Spacing } from "@/constants/theme";
 
-// header=true dipakai layar yang sudah punya header Stack, agar area atas tidak dobel
+/** Kerangka layar. center=true dipakai layar login dan registrasi agar isinya di tengah. */
 export function Screen({
   children,
-  header = false,
+  center = false,
 }: {
   children: ReactNode;
-  header?: boolean;
+  center?: boolean;
 }) {
   return (
-    <SafeAreaView style={s.screen} edges={header ? [] : ["top"]}>
+    <SafeAreaView style={s.screen}>
       <ScrollView
-        contentContainerStyle={s.content}
+        contentContainerStyle={[
+          s.content,
+          center && { flexGrow: 1, justifyContent: "center" },
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         {children}
@@ -32,13 +35,13 @@ export function Screen({
   );
 }
 
-export const H1 = ({ children }: { children: ReactNode }) => (
-  <Text style={s.h1}>{children}</Text>
+export const Title = ({ children }: { children: ReactNode }) => (
+  <Text style={s.title}>{children}</Text>
 );
-export const H2 = ({ children }: { children: ReactNode }) => (
-  <Text style={s.h2}>{children}</Text>
+export const Heading = ({ children }: { children: ReactNode }) => (
+  <Text style={s.heading}>{children}</Text>
 );
-export const P = ({
+export const Body = ({
   children,
   muted = false,
   color,
@@ -48,7 +51,7 @@ export const P = ({
   color?: string;
 }) => (
   <Text
-    style={[s.p, muted && { color: Colors.muted }, color ? { color } : null]}
+    style={[s.body, muted && { color: Colors.muted }, color ? { color } : null]}
   >
     {children}
   </Text>
@@ -57,7 +60,35 @@ export const Card = ({ children }: { children: ReactNode }) => (
   <View style={s.card}>{children}</View>
 );
 
-export function Btn({
+/** Pesan galat atau info di dalam kotak berwarna */
+export function Notice({
+  children,
+  tone = "error",
+}: {
+  children: ReactNode;
+  tone?: "error" | "info";
+}) {
+  const error = tone === "error";
+  return (
+    <View
+      style={[
+        s.notice,
+        {
+          backgroundColor: error ? Colors.dangerSoft : Colors.accentSoft,
+          borderColor: error ? Colors.danger : Colors.accent,
+        },
+      ]}
+    >
+      <Text
+        style={{ color: error ? Colors.danger : Colors.text, fontSize: 14 }}
+      >
+        {children}
+      </Text>
+    </View>
+  );
+}
+
+export function Button({
   title,
   onPress,
   variant = "primary",
@@ -66,148 +97,128 @@ export function Btn({
 }: {
   title: string;
   onPress: () => void;
-  variant?: "primary" | "ghost" | "danger";
+  variant?: "primary" | "outline";
   busy?: boolean;
   disabled?: boolean;
 }) {
-  const bg =
-    variant === "primary"
-      ? Colors.primary
-      : variant === "danger"
-        ? Colors.danger
-        : "transparent";
-  const fg = variant === "primary" ? "#052E16" : Colors.text;
+  const primary = variant === "primary";
   return (
     <Pressable
       onPress={onPress}
       disabled={busy || disabled}
       style={({ pressed }) => [
         s.btn,
-        { backgroundColor: bg, opacity: pressed || disabled ? 0.7 : 1 },
-        variant === "ghost" && { borderWidth: 1, borderColor: Colors.border },
+        primary
+          ? { backgroundColor: Colors.primary }
+          : { borderWidth: 1.5, borderColor: Colors.primary },
+        { opacity: disabled ? 0.45 : pressed ? 0.85 : 1 },
       ]}
     >
       {busy ? (
-        <ActivityIndicator color={fg} />
+        <ActivityIndicator
+          color={primary ? Colors.onPrimary : Colors.primary}
+        />
       ) : (
-        <Text style={[s.btnText, { color: fg }]}>{title}</Text>
+        <Text
+          style={[
+            s.btnText,
+            { color: primary ? Colors.onPrimary : Colors.primaryDark },
+          ]}
+        >
+          {title}
+        </Text>
       )}
     </Pressable>
   );
 }
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+/** Teks yang bisa ditekan, misalnya Daftar atau Masuk */
+export const LinkText = ({
+  children,
+  onPress,
+}: {
+  children: ReactNode;
+  onPress: () => void;
+}) => (
+  <Text onPress={onPress} style={s.link}>
+    {children}
+  </Text>
+);
+
+export function Field({
+  label,
+  secureTextEntry,
+  ...props
+}: TextInputProps & { label: string }) {
+  const [focused, setFocused] = useState(false);
+  const [hidden, setHidden] = useState(true);
   return (
     <View style={{ gap: Spacing.xs }}>
       <Text style={s.label}>{label}</Text>
-      <TextInput
-        placeholderTextColor={Colors.muted}
-        autoCapitalize="none"
-        style={s.input}
-        {...props}
-      />
-    </View>
-  );
-}
-
-export function Chips<T extends string>({
-  options,
-  value,
-  onChange,
-}: {
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <View style={s.chips}>
-      {options.map((o) => {
-        const on = o.value === value;
-        return (
-          <Pressable
-            key={o.value}
-            onPress={() => onChange(o.value)}
-            style={[
-              s.chip,
-              on && {
-                backgroundColor: Colors.primary,
-                borderColor: Colors.primary,
-              },
-            ]}
-          >
-            <Text
-              style={{ color: on ? "#052E16" : Colors.text, fontWeight: "600" }}
-            >
-              {o.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
-export function Bar({
-  value,
-  max,
-  color = Colors.primary,
-}: {
-  value: number;
-  max: number;
-  color?: string;
-}) {
-  const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
-  return (
-    <View style={s.barBg}>
       <View
-        style={{
-          width: `${pct}%`,
-          height: "100%",
-          backgroundColor: color,
-          borderRadius: 6,
-        }}
-      />
+        style={[
+          s.inputWrap,
+          { borderColor: focused ? Colors.primary : Colors.border },
+          focused && { borderWidth: 2 },
+        ]}
+      >
+        <TextInput
+          placeholderTextColor={Colors.muted}
+          autoCapitalize="none"
+          style={s.input}
+          secureTextEntry={secureTextEntry && hidden}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          {...props}
+        />
+        {secureTextEntry ? (
+          <Pressable onPress={() => setHidden((h) => !h)} hitSlop={8}>
+            <Text style={s.toggle}>{hidden ? "Lihat" : "Sembunyi"}</Text>
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.bg },
-  content: { padding: Spacing.md, gap: Spacing.md },
-  h1: { color: Colors.text, fontSize: 26, fontWeight: "800" },
-  h2: { color: Colors.text, fontSize: 18, fontWeight: "700" },
-  p: { color: Colors.text, fontSize: 15 },
+  content: { padding: Spacing.lg, gap: Spacing.md },
+  title: { color: Colors.primary, fontSize: 34, fontWeight: "800" },
+  heading: { color: Colors.text, fontSize: 22, fontWeight: "700" },
+  body: { color: Colors.text, fontSize: 15, lineHeight: 21 },
   card: {
-    backgroundColor: Colors.card,
+    backgroundColor: Colors.surface,
     borderRadius: Radius,
     padding: Spacing.md,
     gap: Spacing.sm,
-  },
-  btn: { paddingVertical: 14, borderRadius: 12, alignItems: "center" },
-  btnText: { fontSize: 16, fontWeight: "700" },
-  label: { color: Colors.muted, fontSize: 13 },
-  input: {
-    backgroundColor: Colors.bg,
-    color: Colors.text,
     borderWidth: 1,
     borderColor: Colors.border,
+  },
+  notice: { borderWidth: 1, borderRadius: 10, padding: 12 },
+  btn: {
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 50,
+  },
+  btnText: { fontSize: 16, fontWeight: "700" },
+  link: { color: Colors.primaryDark, fontSize: 15, fontWeight: "700" },
+  label: { color: Colors.muted, fontSize: 13, fontWeight: "600" },
+  inputWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 16,
   },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  barBg: {
-    height: 10,
-    borderRadius: 6,
-    backgroundColor: Colors.bg,
-    overflow: "hidden",
+  input: { flex: 1, color: Colors.text, fontSize: 16, paddingVertical: 12 },
+  toggle: {
+    color: Colors.primaryDark,
+    fontSize: 13,
+    fontWeight: "700",
+    paddingLeft: 10,
   },
 });

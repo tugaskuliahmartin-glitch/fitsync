@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /{col}/{id} {
+      allow read, delete: if signedIn()
+        && col in ['body_logs', 'workout_logs', 'meal_logs', 'activity_sessions', 'reminders']
+        && (resource == null || resource.data.uid == request.auth.uid);
+      allow create: if signedIn()
+        && col in ['body_logs', 'workout_logs', 'meal_logs', 'activity_sessions', 'reminders']
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if signedIn()
+        && col in ['body_logs', 'workout_logs', 'meal_logs', 'activity_sessions', 'reminders']
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
+    }
+  }
+}

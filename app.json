@@ -6,11 +6,11 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "fitsync",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "android": {
       "package": "com.kelompok2.fitsync",
       "adaptiveIcon": {
-        "backgroundColor": "#0F172A",
+        "backgroundColor": "#F0EFE0",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -22,7 +22,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0F172A",
+          "backgroundColor": "#F0EFE0",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
@@ -35,7 +35,7 @@
           "isAndroidForegroundServiceEnabled": true
         }
       ],
-      ["expo-notifications", { "color": "#22C55E" }],
+      ["expo-notifications", { "color": "#4688BD" }],
       [
         "react-native-maps",
         { "androidGoogleMapsApiKey": "ISI_DENGAN_API_KEY_ANDA" }
