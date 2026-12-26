@@ -24,8 +24,12 @@ const STORE: Record<string, string> = {
   timeout: "Server tidak menjawab. Periksa koneksi internet, lalu coba lagi.",
 };
 
+/** Galat yang pesannya memang ditulis untuk pengguna, ditampilkan apa adanya */
+export class UserError extends Error {}
+
 /** Mengubah galat Firebase menjadi pesan bahasa Indonesia, lengkap dengan kode untuk diagnosis */
 export function describeError(e: unknown): string {
+  if (e instanceof UserError) return e.message;
   const code = (e as { code?: string })?.code ?? "";
   const short = code.replace("firestore/", "");
   const msg = AUTH[code] ?? STORE[short];

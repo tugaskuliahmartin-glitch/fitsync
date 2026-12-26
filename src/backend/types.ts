@@ -39,3 +39,15 @@ export type ActivitySession = {
   durationSec: number;
   distanceM: number;
 };
+
+/** Satu sesi lari atau jalan yang disimpan di koleksi activity_sessions */
+export type RunSession = ActivitySession & {
+  id: string;
+  type: "run" | "walk";
+  startedAt: number; // milidetik
+  steps: number;
+  stepsEstimated: boolean;
+  speedKmh: number; // rata-rata
+  kcal: number;
+  route: number[]; // lat, lng, lat, lng, ...
+};

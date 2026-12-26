@@ -1,11 +1,12 @@
 {
   "name": "fitsync",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.js",
   "dependencies": {
     "@expo/ui": "~58.1.1",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.2",
+    "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.23",
     "expo-device": "~58.0.5",
@@ -30,7 +31,6 @@
     "react-native": "0.88.2",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-gifted-charts": "^1.4.83",
-    "react-native-maps": "1.29.11",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",

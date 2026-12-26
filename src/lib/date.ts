@@ -37,6 +37,18 @@ export function weekStartKey(d: Date): string {
   );
 }
 
+/** Menggeser tanggal: addDays("2026-12-31", 1) menjadi 2027-01-01 */
+export function addDays(key: string, days: number): string {
+  const [y, m, d] = key.split("-").map(Number);
+  return toKey(new Date(y, m - 1, d + days));
+}
+
+/** 2026-12-25 menjadi Date pada tengah malam waktu HP */
+export function fromKey(key: string): Date {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
 /** Merapikan ketikan pengguna: 15062006 menjadi 15-06-2006 */
 export function maskDate(text: string): string {
   const d = text.replace(/\D/g, "").slice(0, 8);

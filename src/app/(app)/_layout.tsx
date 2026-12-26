@@ -9,7 +9,7 @@ type IconName = Extract<SymbolViewProps["name"], object>["android"];
 const MENU: { name: string; title: string; icon: IconName }[] = [
   { name: "index", title: "Beranda", icon: "home" },
   { name: "latihan", title: "Latihan", icon: "fitness_center" },
-  { name: "lari", title: "Lari & Jalan", icon: "directions_run" },
+  { name: "lari", title: "Lari", icon: "directions_run" },
   { name: "kalori", title: "Kalori", icon: "restaurant" },
   { name: "profil", title: "Profil", icon: "person" },
 ];

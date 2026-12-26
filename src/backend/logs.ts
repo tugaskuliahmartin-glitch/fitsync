@@ -17,7 +17,7 @@ import { withTimeout } from "./profile";
  * Sengaja getDocsFromServer: tanpa internet, getDocs mengembalikan daftar kosong
  * tanpa galat, sehingga Beranda akan menampilkan angka 0 yang salah.
  */
-async function readMine<T>(name: string, uid: string): Promise<T[]> {
+export async function readMine<T>(name: string, uid: string): Promise<T[]> {
   const q = query(collection(db, name), where("uid", "==", uid));
   const snap = await withTimeout(getDocsFromServer(q));
   return snap.docs.map((d) => d.data() as T);
