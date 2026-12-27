@@ -1,5 +1,6 @@
 import { describeError } from "@/backend/errors";
 import { getLogs } from "@/backend/logs";
+import { sendMeals } from "@/backend/meals";
 import type { Goal } from "@/backend/types";
 import {
   Body,
@@ -15,8 +16,9 @@ import { Colors, Radius, Spacing } from "@/constants/theme";
 import { useAuth } from "@/context/auth-context";
 import { targetKcal } from "@/lib/calc";
 import { longDate } from "@/lib/date";
+import { num } from "@/lib/format";
 import { summarize, Summary, WEEKLY_MINUTES } from "@/lib/summary";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
@@ -29,6 +31,7 @@ const GOAL_TEXT: Record<Goal, string> = {
 /** Beranda: ringkasan hari ini, minggu ini, dan grafik berat badan */
 export default function Beranda() {
   const { profile, reload } = useAuth();
+  const router = useRouter();
   const [summary, setSummary] = useState<Summary | null>(null);
   const [error, setError] = useState("");
   const uid = profile?.uid;
@@ -37,6 +40,7 @@ export default function Beranda() {
     if (!uid) return;
     setError("");
     try {
+      await sendMeals(uid); // makanan yang dicatat tanpa internet dikirim dulu
       setSummary(summarize(await getLogs(uid)));
     } catch (e) {
       setError(describeError(e));
@@ -78,6 +82,10 @@ export default function Beranda() {
             target={target}
             goal={GOAL_TEXT[profile.goal]}
           />
+          <Button
+            title="Pilih makanan hari ini"
+            onPress={() => router.navigate("/kalori")}
+          />
           <Week summary={summary} />
           <WeightCard
             uid={profile.uid}
@@ -109,7 +117,7 @@ function Calories({
         {left >= 0 ? "Sisa kalori hari ini" : "Melebihi target hari ini"}
       </Text>
       <Text style={s.heroNumber}>
-        {Math.abs(left)} <Text style={s.heroUnit}>kkal</Text>
+        {num(Math.abs(left))} <Text style={s.heroUnit}>kkal</Text>
       </Text>
       <Progress
         value={eaten}
@@ -118,7 +126,7 @@ function Calories({
         track="rgba(255,255,255,0.25)"
       />
       <Text style={s.heroText}>
-        {eaten} dari {target} kkal sudah dimakan
+        {num(eaten)} dari {num(target)} kkal sudah dimakan
       </Text>
       <Text style={s.heroText}>{goal}</Text>
     </View>

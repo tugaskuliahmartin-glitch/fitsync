@@ -7,6 +7,14 @@ export type ActivityLevel =
   | "extreme";
 export type Goal = "bulking" | "cutting" | "maintenance";
 export type WorkoutPlace = "gym" | "home";
+export type Avoid =
+  | "egg"
+  | "milk"
+  | "seafood"
+  | "peanut"
+  | "soy"
+  | "wheat"
+  | "meat";
 
 /** Data diri dan kebutuhan tubuh, disimpan di Firestore: users/{uid} */
 export type Profile = {
@@ -25,6 +33,8 @@ export type Profile = {
   profileComplete: boolean; // true setelah formulir pertama disimpan
   /** Pilihan di menu Latihan. Kosong bila belum pernah dipilih. */
   workout?: { place: WorkoutPlace; startDate: string };
+  /** Bahan yang dihindari, dipilih di menu Kalori */
+  avoid?: Avoid[];
 };
 
 /**
@@ -67,6 +77,21 @@ export type WorkoutSession = WorkoutLog & {
   effort: Effort;
   finishedAt: number; // milidetik
   exercises: { id: string; sets: number; amount: number; kg: number }[];
+};
+
+export type MealSlot = "breakfast" | "lunch" | "snack" | "dinner";
+
+/** Satu makanan yang sudah dimakan, disimpan di koleksi meal_logs */
+export type Meal = MealLog & {
+  id: string; // uid_waktu
+  slot: MealSlot;
+  at: number; // milidetik
+  dishId: string; // kosong bila diketik sendiri
+  name: string;
+  portion: number;
+  protein: number; // gram
+  fat: number;
+  carbs: number;
 };
 
 /** Pengingat latihan, disimpan di koleksi reminders */

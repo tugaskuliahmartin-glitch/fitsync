@@ -19,7 +19,7 @@ import { ExerciseId, exerciseOf } from "@/data/exercises";
 import { GOAL_OPTIONS, PLACE_OPTIONS } from "@/data/options";
 import { todayKey } from "@/lib/date";
 import { doneThisWeek, planFor, Target, weekPlan } from "@/lib/workout";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { ActivityIndicator } from "react-native";
 
@@ -33,6 +33,7 @@ type Data = {
 /** Menu Latihan: memilih program, target harian, sesi terpandu, dan pengingat */
 export default function Latihan() {
   const { profile, reload } = useAuth();
+  const router = useRouter();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
@@ -194,6 +195,12 @@ export default function Latihan() {
         strengthDone={doneThisWeek(logs, workout.startDate, today)}
         onStart={setSession}
       />
+      {finished ? (
+        <Button
+          title="Lihat makanan setelah latihan"
+          onPress={() => router.navigate("/kalori")}
+        />
+      ) : null}
       <ReminderCard uid={profile.uid} />
       <Button
         title="Ubah pencapaian atau tempat"

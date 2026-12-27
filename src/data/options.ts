@@ -1,4 +1,10 @@
-import type { ActivityLevel, Goal, Sex, WorkoutPlace } from "@/backend/types";
+import type {
+  ActivityLevel,
+  Avoid,
+  Goal,
+  Sex,
+  WorkoutPlace,
+} from "@/backend/types";
 
 export type Option<T extends string> = {
   value: T;
@@ -50,4 +56,15 @@ export const PLACE_OPTIONS: Option<WorkoutPlace>[] = [
     label: "Di rumah",
     hint: "Tanpa alat, cukup tas ransel berisi buku",
   },
+];
+
+/** Bahan yang bisa disembunyikan dari rekomendasi di menu Kalori */
+export const AVOID_OPTIONS: Option<Avoid>[] = [
+  { value: "egg", label: "Telur" },
+  { value: "milk", label: "Susu" },
+  { value: "seafood", label: "Ikan dan udang" },
+  { value: "meat", label: "Ayam dan daging" },
+  { value: "peanut", label: "Kacang tanah" },
+  { value: "soy", label: "Kedelai" },
+  { value: "wheat", label: "Gandum" },
 ];
