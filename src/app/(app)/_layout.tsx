@@ -1,6 +1,10 @@
+import { restoreReminder } from "@/backend/reminders";
 import { Colors } from "@/constants/theme";
-import { Tabs } from "expo-router";
+import { useAuth } from "@/context/auth-context";
+import * as Notifications from "expo-notifications";
+import { Tabs, useRouter } from "expo-router";
 import { SymbolView, SymbolViewProps } from "expo-symbols";
+import { useEffect } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type IconName = Extract<SymbolViewProps["name"], object>["android"];
@@ -16,6 +20,21 @@ const MENU: { name: string; title: string; icon: IconName }[] = [
 
 export default function AppLayout() {
   const { bottom } = useSafeAreaInsets(); // tinggi tombol navigasi HP
+  const router = useRouter();
+  const uid = useAuth().profile?.uid;
+  const tapped = Notifications.useLastNotificationResponse();
+
+  useEffect(() => {
+    if (uid) restoreReminder(uid).catch(() => {}); // dicoba lagi saat aplikasi dibuka berikutnya
+  }, [uid]);
+
+  // Mengetuk pengingat langsung membuka menu Latihan
+  useEffect(() => {
+    if (tapped?.notification.request.content.data?.screen !== "latihan") return;
+    router.navigate("/latihan");
+    Notifications.clearLastNotificationResponseAsync().catch(() => {});
+  }, [tapped, router]);
+
   return (
     <Tabs
       screenOptions={{

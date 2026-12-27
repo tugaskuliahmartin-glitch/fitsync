@@ -8,12 +8,7 @@ import {
   Heading,
   Notice,
 } from "@/components/ui";
-import {
-  ACTIVITY_OPTIONS,
-  GOAL_OPTIONS,
-  SEX_OPTIONS,
-  STAGE_OPTIONS,
-} from "@/data/options";
+import { ACTIVITY_OPTIONS, GOAL_OPTIONS, SEX_OPTIONS } from "@/data/options";
 import { bmi, bmiCategory, bmr, tdee } from "@/lib/calc";
 import { ageFrom, maskDate, toIsoDate } from "@/lib/date";
 import {
@@ -164,13 +159,6 @@ export function ProfileForm({
           value={input.goal}
           onChange={(v) => set("goal", v)}
           error={errors.goal}
-        />
-        <Choice
-          label="Tahap bentuk tubuh"
-          options={STAGE_OPTIONS}
-          value={input.stage}
-          onChange={(v) => set("stage", v)}
-          error={errors.stage}
         />
       </Card>
 

@@ -1,10 +1,4 @@
-import type {
-  ActivityLevel,
-  Goal,
-  Profile,
-  Sex,
-  StageId,
-} from "@/backend/types";
+import type { ActivityLevel, Goal, Profile, Sex } from "@/backend/types";
 import { ageFrom, fromIsoDate, toIsoDate } from "./date";
 
 /** Isi formulir apa adanya: angka dan tanggal masih berupa teks, pilihan boleh belum dipilih */
@@ -19,10 +13,12 @@ export type ProfileInput = {
   weightKg: string;
   activity: ActivityLevel | null;
   goal: Goal | null;
-  stage: StageId | null;
 };
 
-export type ProfileData = Omit<Profile, "uid" | "email" | "profileComplete">;
+export type ProfileData = Omit<
+  Profile,
+  "uid" | "email" | "profileComplete" | "workout"
+>;
 export type ProfileErrors = Partial<Record<keyof ProfileInput, string>>;
 
 export const MIN_AGE = 18; // makalah, batasan masalah nomor 2
@@ -38,7 +34,6 @@ export const emptyInput: ProfileInput = {
   weightKg: "",
   activity: null,
   goal: null,
-  stage: null,
 };
 
 /** Mengisi formulir dari profil tersimpan. Dipakai lagi di menu Profil untuk mengubah data. */
@@ -53,7 +48,6 @@ export const toInput = (p: Profile): ProfileInput => ({
   weightKg: String(p.weightKg).replace(".", ","),
   activity: p.activity,
   goal: p.goal,
-  stage: p.stage,
 });
 
 /** Menerima 65, 65.5, dan 65,5. Selain itu null. */
@@ -76,7 +70,7 @@ export function validateProfile(
   today = new Date(),
 ): { errors: ProfileErrors; data: ProfileData | null } {
   const errors: ProfileErrors = {};
-  const { sex, activity, goal, stage } = input;
+  const { sex, activity, goal } = input;
   const fullName = input.fullName.trim().replace(/\s+/g, " ");
   const birthPlace = input.birthPlace.trim();
   const address = input.address.trim();
@@ -104,7 +98,6 @@ export function validateProfile(
   if (weightKg === null) errors.weightKg = "Isi antara 25 dan 300 kg.";
   if (!activity) errors.activity = "Pilih tingkat aktivitas.";
   if (!goal) errors.goal = "Pilih target.";
-  if (!stage) errors.stage = "Pilih tahap bentuk tubuh.";
 
   if (
     Object.keys(errors).length > 0 ||
@@ -113,8 +106,7 @@ export function validateProfile(
     weightKg === null ||
     !sex ||
     !activity ||
-    !goal ||
-    !stage
+    !goal
   )
     return { errors, data: null };
 
@@ -131,7 +123,6 @@ export function validateProfile(
       weightKg,
       activity,
       goal,
-      stage,
     },
   };
 }

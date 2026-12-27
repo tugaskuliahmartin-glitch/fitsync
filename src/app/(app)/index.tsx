@@ -21,9 +21,9 @@ import { useCallback, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 const GOAL_TEXT: Record<Goal, string> = {
-  bulking: "Target: tambah otot",
+  bulking: "Target: bentuk otot",
   cutting: "Target: kurangi lemak",
-  maintenance: "Target: pertahankan berat",
+  maintenance: "Target: jaga kebugaran",
 };
 
 /** Beranda: ringkasan hari ini, minggu ini, dan grafik berat badan */

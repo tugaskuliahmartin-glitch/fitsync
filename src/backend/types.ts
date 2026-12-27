@@ -6,7 +6,7 @@ export type ActivityLevel =
   | "heavy"
   | "extreme";
 export type Goal = "bulking" | "cutting" | "maintenance";
-export type StageId = "lean" | "athletic" | "muscular" | "bodybuilder";
+export type WorkoutPlace = "gym" | "home";
 
 /** Data diri dan kebutuhan tubuh, disimpan di Firestore: users/{uid} */
 export type Profile = {
@@ -22,8 +22,9 @@ export type Profile = {
   weightKg: number;
   activity: ActivityLevel;
   goal: Goal;
-  stage: StageId;
   profileComplete: boolean; // true setelah formulir pertama disimpan
+  /** Pilihan di menu Latihan. Kosong bila belum pernah dipilih. */
+  workout?: { place: WorkoutPlace; startDate: string };
 };
 
 /**
@@ -50,4 +51,33 @@ export type RunSession = ActivitySession & {
   speedKmh: number; // rata-rata
   kcal: number;
   route: number[]; // lat, lng, lat, lng, ...
+};
+
+/** Rasa berat setelah latihan. Menentukan beban minggu depan naik atau tetap. */
+export type Effort = "easy" | "right" | "hard";
+export type DayKind = "strength" | "cardio" | "light" | "rest";
+
+/** Satu hari latihan yang sudah selesai, disimpan di koleksi workout_logs */
+export type WorkoutSession = WorkoutLog & {
+  id: string; // uid_tanggal
+  kind: DayKind;
+  goal: Goal;
+  place: WorkoutPlace;
+  level: number;
+  effort: Effort;
+  finishedAt: number; // milidetik
+  exercises: { id: string; sets: number; amount: number; kg: number }[];
+};
+
+/** Pengingat latihan, disimpan di koleksi reminders */
+export type Reminder = {
+  uid: string;
+  kind: "workout";
+  active: boolean;
+  mode: "times" | "interval"; // jam tertentu, atau setiap beberapa jam
+  days: number[]; // 0 Minggu sampai 6 Sabtu
+  times: string[]; // "06:30", untuk mode times
+  everyHours: number; // untuk mode interval
+  from: string;
+  to: string;
 };

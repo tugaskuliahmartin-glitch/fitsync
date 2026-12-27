@@ -1,4 +1,4 @@
-import type { ActivityLevel, Goal, Sex, StageId } from "@/backend/types";
+import type { ActivityLevel, Goal, Sex, WorkoutPlace } from "@/backend/types";
 
 export type Option<T extends string> = {
   value: T;
@@ -24,29 +24,30 @@ export const ACTIVITY_OPTIONS: Option<ActivityLevel>[] = [
   },
 ];
 
-/** Makalah, batasan masalah nomor 3 */
+/** Tiga pencapaian (makalah, batasan masalah nomor 3). Dipakai formulir, Beranda, dan menu Latihan. */
 export const GOAL_OPTIONS: Option<Goal>[] = [
-  { value: "bulking", label: "Tambah otot", hint: "Kalori di atas kebutuhan" },
+  {
+    value: "bulking",
+    label: "Bentuk otot",
+    hint: "Latihan beban, kalori sedikit di atas kebutuhan",
+  },
   {
     value: "cutting",
     label: "Kurangi lemak",
-    hint: "Kalori di bawah kebutuhan",
+    hint: "Latihan beban dan kardio, kalori di bawah kebutuhan",
   },
   {
     value: "maintenance",
-    label: "Pertahankan berat",
-    hint: "Kalori seimbang",
+    label: "Jaga kebugaran",
+    hint: "Latihan seimbang, kalori sesuai kebutuhan",
   },
 ];
 
-/** Makalah, subbab 2.3 */
-export const STAGE_OPTIONS: Option<StageId>[] = [
-  { value: "lean", label: "Pemula", hint: "Mulai di sini bila baru berlatih" },
-  { value: "athletic", label: "Atletis" },
-  { value: "muscular", label: "Berotot" },
+export const PLACE_OPTIONS: Option<WorkoutPlace>[] = [
+  { value: "gym", label: "Di gym", hint: "Dumbbell, mesin, dan treadmill" },
   {
-    value: "bodybuilder",
-    label: "Binaragawan",
-    hint: "Perlu latihan bertahun-tahun",
+    value: "home",
+    label: "Di rumah",
+    hint: "Tanpa alat, cukup tas ransel berisi buku",
   },
 ];
