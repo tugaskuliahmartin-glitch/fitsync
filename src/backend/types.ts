@@ -21,9 +21,8 @@ export type Profile = {
   uid: string;
   email: string;
   fullName: string;
-  birthPlace: string;
   birthDate: string; // YYYY-MM-DD
-  address: string;
+  city?: string; // kota tinggal, kosong pada akun lama sampai diisi lewat Edit profil
   phone: string;
   sex: Sex;
   heightCm: number;
@@ -31,6 +30,8 @@ export type Profile = {
   activity: ActivityLevel;
   goal: Goal;
   profileComplete: boolean; // true setelah formulir pertama disimpan
+  /** Foto profil kecil (320 piksel) berupa teks data:image/jpeg;base64. Kosong bila belum dipilih. */
+  photo?: string;
   /** Pilihan di menu Latihan. Kosong bila belum pernah dipilih. */
   workout?: { place: WorkoutPlace; startDate: string };
   /** Bahan yang dihindari, dipilih di menu Kalori */

@@ -34,6 +34,12 @@ export function bmiCategory(value: number): string {
   return "Obesitas";
 }
 
+/** Rentang berat dengan IMT normal untuk tinggi tertentu, dalam kg bulat */
+export const normalWeight = (heightCm: number): [min: number, max: number] => {
+  const m2 = (heightCm / 100) ** 2;
+  return [Math.ceil(18.5 * m2), Math.floor(22.9 * m2)];
+};
+
 /** Keputusan desain (makalah 3.3.4 poin 4): surplus 10%, defisit 15% */
 export const GOAL_ADJUST: Record<Goal, number> = {
   bulking: 0.1,
@@ -44,8 +50,14 @@ export const GOAL_ADJUST: Record<Goal, number> = {
 /** Keputusan desain: target kalori tidak pernah di bawah angka ini */
 export const MIN_KCAL: Record<Sex, number> = { male: 1500, female: 1200 };
 
+/** Bagian profil yang dipakai untuk menghitung kebutuhan tubuh */
+export type BodyData = Pick<
+  Profile,
+  "sex" | "birthDate" | "heightCm" | "weightKg" | "activity" | "goal"
+>;
+
 /** Target kalori harian dari profil. Hanya di sini dihitung, agar angkanya sama di semua layar. */
-export function targetKcal(p: Profile, today = new Date()): number {
+export function targetKcal(p: BodyData, today = new Date()): number {
   const base = bmr(p.sex, p.weightKg, p.heightCm, ageFrom(p.birthDate, today));
   // Pengguna yang sudah kurus tidak diberi defisit walau memilih Kurangi lemak
   const underweight = bmi(p.weightKg, p.heightCm) < 18.5;

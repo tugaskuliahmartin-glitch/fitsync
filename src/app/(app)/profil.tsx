@@ -1,42 +1,96 @@
-import { logout } from "@/backend/auth";
-import { saveProfile } from "@/backend/profile";
-import { ProfileForm } from "@/components/profile-form";
-import { Body, Button, Heading, Notice, Screen } from "@/components/ui";
+import { Avatar } from "@/components/avatar";
+import { EstimateCard } from "@/components/estimate-card";
+import { InfoList } from "@/components/info-list";
+import { LogoutButton } from "@/components/logout-button";
+import { Button, Card, Heading, Screen } from "@/components/ui";
+import { Colors, Spacing } from "@/constants/theme";
 import { useAuth } from "@/context/auth-context";
-import { toInput } from "@/lib/profile-input";
-import { useState } from "react";
-import { View } from "react-native";
+import {
+  ACTIVITY_OPTIONS,
+  GOAL_OPTIONS,
+  Option,
+  SEX_OPTIONS,
+} from "@/data/options";
+import { dateText } from "@/lib/date";
+import { useRouter } from "expo-router";
+import { StyleSheet, Text, View } from "react-native";
 
-/** Menu Profil: mengubah data diri dan keluar akun */
+const labelOf = <T extends string>(options: Option<T>[], value: T) =>
+  options.find((o) => o.value === value)?.label ?? "";
+const withUnit = (value: number, unit: string) =>
+  `${String(value).replace(".", ",")} ${unit}`;
+
+/** Menu Profil: hanya menampilkan. Semua perubahan dilakukan di layar Edit profil. */
 export default function Profil() {
-  const { profile, reload } = useAuth();
-  const [saved, setSaved] = useState(false);
-  if (!profile) return null;
+  const { profile: p } = useAuth();
+  const router = useRouter();
+  if (!p) return null;
 
   return (
     <Screen tab>
-      <View>
-        <Heading>Profil</Heading>
-        <Body muted>{profile.email}</Body>
+      <View style={s.header}>
+        <Avatar photo={p.photo} name={p.fullName} size={84} />
+        <View style={{ flex: 1 }}>
+          <Text style={s.name}>{p.fullName}</Text>
+          <Text style={s.email}>{p.email}</Text>
+        </View>
       </View>
-      {/* key membuat formulir dimuat ulang bila berat badan baru saja dicatat dari Beranda */}
-      <ProfileForm
-        key={profile.weightKg}
-        initial={toInput(profile)}
-        submitTitle="Simpan perubahan"
-        onSubmit={async (data) => {
-          setSaved(false);
-          await saveProfile({
-            ...data,
-            uid: profile.uid,
-            email: profile.email,
-          });
-          await reload();
-          setSaved(true);
-        }}
+
+      <InfoList
+        items={[
+          { icon: "person", label: "Nama lengkap", value: p.fullName },
+          {
+            icon: "wc",
+            label: "Jenis kelamin",
+            value: labelOf(SEX_OPTIONS, p.sex),
+          },
+          {
+            icon: "cake",
+            label: "Tanggal lahir",
+            value: dateText(p.birthDate),
+          },
+          { icon: "location_city", label: "Kota tinggal", value: p.city ?? "" },
+          { icon: "call", label: "Nomor telepon", value: p.phone },
+        ]}
       />
-      {saved ? <Notice tone="info">Perubahan tersimpan.</Notice> : null}
-      <Button title="Keluar" variant="outline" onPress={() => logout()} />
+      <Button title="Edit profil" onPress={() => router.push("/edit-profil")} />
+
+      <Card>
+        <Heading>Target</Heading>
+        <InfoList
+          items={[
+            {
+              icon: "flag",
+              label: "Ingin dicapai",
+              value: labelOf(GOAL_OPTIONS, p.goal),
+            },
+            {
+              icon: "directions_run",
+              label: "Aktivitas",
+              value: labelOf(ACTIVITY_OPTIONS, p.activity),
+            },
+            {
+              icon: "height",
+              label: "Tinggi badan",
+              value: withUnit(p.heightCm, "cm"),
+            },
+            {
+              icon: "monitor_weight",
+              label: "Berat badan",
+              value: withUnit(p.weightKg, "kg"),
+            },
+          ]}
+        />
+      </Card>
+
+      <EstimateCard body={p} />
+      <LogoutButton />
     </Screen>
   );
 }
+
+const s = StyleSheet.create({
+  header: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
+  name: { color: Colors.text, fontSize: 22, lineHeight: 28, fontWeight: "800" },
+  email: { color: Colors.muted, fontSize: 14, lineHeight: 20 },
+});

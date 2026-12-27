@@ -29,6 +29,15 @@
     "plugins": [
       "expo-router",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "FitSync memerlukan akses foto untuk foto profil Anda.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#F0EFE0",

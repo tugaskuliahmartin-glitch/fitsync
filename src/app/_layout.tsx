@@ -62,6 +62,7 @@ function Gate() {
       </Stack.Protected>
       <Stack.Protected guard={status === "ready"}>
         <Stack.Screen name="(app)" />
+        <Stack.Screen name="edit-profil" />
       </Stack.Protected>
     </Stack>
   );

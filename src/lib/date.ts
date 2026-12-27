@@ -26,6 +26,12 @@ const MONTHS = [
 export const longDate = (d: Date) =>
   `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 
+/** 2006-06-15 menjadi 15 Juni 2006 */
+export function dateText(key: string): string {
+  const [y, m, d] = key.split("-").map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
 /** 2026-12-25 menjadi 25/12, untuk label grafik */
 export const shortDate = (key: string) => `${key.slice(8)}/${key.slice(5, 7)}`;
 

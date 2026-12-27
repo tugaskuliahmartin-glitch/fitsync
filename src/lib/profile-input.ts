@@ -4,9 +4,8 @@ import { ageFrom, fromIsoDate, toIsoDate } from "./date";
 /** Isi formulir apa adanya: angka dan tanggal masih berupa teks, pilihan boleh belum dipilih */
 export type ProfileInput = {
   fullName: string;
-  birthPlace: string;
   birthDate: string; // DD-MM-YYYY
-  address: string;
+  city: string;
   phone: string;
   sex: Sex | null;
   heightCm: string;
@@ -17,7 +16,7 @@ export type ProfileInput = {
 
 export type ProfileData = Omit<
   Profile,
-  "uid" | "email" | "profileComplete" | "workout"
+  "uid" | "email" | "profileComplete" | "workout" | "avoid" | "photo"
 >;
 export type ProfileErrors = Partial<Record<keyof ProfileInput, string>>;
 
@@ -25,9 +24,8 @@ export const MIN_AGE = 18; // makalah, batasan masalah nomor 2
 
 export const emptyInput: ProfileInput = {
   fullName: "",
-  birthPlace: "",
   birthDate: "",
-  address: "",
+  city: "",
   phone: "",
   sex: null,
   heightCm: "",
@@ -36,12 +34,11 @@ export const emptyInput: ProfileInput = {
   goal: null,
 };
 
-/** Mengisi formulir dari profil tersimpan. Dipakai lagi di menu Profil untuk mengubah data. */
+/** Mengisi formulir dari profil tersimpan. Dipakai di layar Edit profil. */
 export const toInput = (p: Profile): ProfileInput => ({
   fullName: p.fullName,
-  birthPlace: p.birthPlace,
   birthDate: fromIsoDate(p.birthDate),
-  address: p.address,
+  city: p.city ?? "",
   phone: p.phone,
   sex: p.sex,
   heightCm: String(p.heightCm).replace(".", ","),
@@ -72,15 +69,13 @@ export function validateProfile(
   const errors: ProfileErrors = {};
   const { sex, activity, goal } = input;
   const fullName = input.fullName.trim().replace(/\s+/g, " ");
-  const birthPlace = input.birthPlace.trim();
-  const address = input.address.trim();
+  const city = input.city.trim().replace(/\s+/g, " ");
   const phone = input.phone.replace(/[\s-]/g, "");
   const birthDate = toIsoDate(input.birthDate);
   const heightCm = parseHeight(input.heightCm);
   const weightKg = parseWeight(input.weightKg);
 
   if (fullName.length < 2) errors.fullName = "Nama lengkap wajib diisi.";
-  if (!birthPlace) errors.birthPlace = "Tempat lahir wajib diisi.";
   if (!birthDate) {
     errors.birthDate = "Isi tanggal yang benar, contoh 15-06-2006.";
   } else {
@@ -89,7 +84,7 @@ export function validateProfile(
     else if (age < MIN_AGE)
       errors.birthDate = `FitSync hanya untuk pengguna berusia ${MIN_AGE} tahun ke atas.`;
   }
-  if (!address) errors.address = "Alamat wajib diisi.";
+  if (city.length < 2) errors.city = "Kota tinggal wajib diisi.";
   // Nomor telepon boleh kosong, tetapi bila diisi harus masuk akal
   if (phone && !/^\+?\d{9,15}$/.test(phone))
     errors.phone = "Nomor telepon terdiri dari 9 sampai 15 angka.";
@@ -114,9 +109,8 @@ export function validateProfile(
     errors,
     data: {
       fullName,
-      birthPlace,
       birthDate,
-      address,
+      city,
       phone,
       sex,
       heightCm,

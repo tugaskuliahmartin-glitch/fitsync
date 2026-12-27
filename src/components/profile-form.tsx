@@ -1,15 +1,7 @@
 import { describeError } from "@/backend/errors";
-import {
-  Body,
-  Button,
-  Card,
-  Choice,
-  Field,
-  Heading,
-  Notice,
-} from "@/components/ui";
+import { EstimateCard } from "@/components/estimate-card";
+import { Button, Card, Choice, Field, Heading, Notice } from "@/components/ui";
 import { ACTIVITY_OPTIONS, GOAL_OPTIONS, SEX_OPTIONS } from "@/data/options";
-import { bmi, bmiCategory, bmr, tdee } from "@/lib/calc";
 import { ageFrom, maskDate, toIsoDate } from "@/lib/date";
 import {
   emptyInput,
@@ -23,7 +15,7 @@ import {
 } from "@/lib/profile-input";
 import { useState } from "react";
 
-/** Formulir data diri. Dipakai pengguna baru (data-diri.tsx) dan nanti di menu Profil untuk mengubah data. */
+/** Formulir data diri. Dipakai pengguna baru (data-diri.tsx) dan layar Edit profil (edit-profil.tsx). */
 export function ProfileForm({
   initial = emptyInput,
   submitTitle,
@@ -74,14 +66,13 @@ export function ProfileForm({
           autoComplete="name"
           maxLength={80}
         />
-        <Field
-          label="Tempat lahir"
-          value={input.birthPlace}
-          onChangeText={(t) => set("birthPlace", t)}
-          error={errors.birthPlace}
-          autoCapitalize="words"
-          placeholder="Contoh: Medan"
-          maxLength={60}
+        <Choice
+          label="Jenis kelamin"
+          options={SEX_OPTIONS}
+          value={input.sex}
+          onChange={(v) => set("sex", v)}
+          error={errors.sex}
+          row
         />
         <Field
           label="Tanggal lahir (tanggal-bulan-tahun)"
@@ -92,13 +83,13 @@ export function ProfileForm({
           placeholder="Contoh: 15-06-2006"
         />
         <Field
-          label="Alamat"
-          value={input.address}
-          onChangeText={(t) => set("address", t)}
-          error={errors.address}
-          autoCapitalize="sentences"
-          multiline
-          maxLength={200}
+          label="Kota tinggal"
+          value={input.city}
+          onChangeText={(t) => set("city", t)}
+          error={errors.city}
+          autoCapitalize="words"
+          placeholder="Contoh: Medan"
+          maxLength={60}
         />
         <Field
           label="Nomor telepon (boleh dikosongkan)"
@@ -113,15 +104,7 @@ export function ProfileForm({
       </Card>
 
       <Card>
-        <Heading>Kebutuhan tubuh</Heading>
-        <Choice
-          label="Jenis kelamin"
-          options={SEX_OPTIONS}
-          value={input.sex}
-          onChange={(v) => set("sex", v)}
-          error={errors.sex}
-          row
-        />
+        <Heading>Target</Heading>
         <Field
           label="Tinggi badan"
           value={input.heightCm}
@@ -149,10 +132,6 @@ export function ProfileForm({
           onChange={(v) => set("activity", v)}
           error={errors.activity}
         />
-      </Card>
-
-      <Card>
-        <Heading>Target</Heading>
         <Choice
           label="Yang ingin dicapai"
           options={GOAL_OPTIONS}
@@ -175,37 +154,19 @@ export function ProfileForm({
   );
 }
 
-/** Ringkasan perhitungan, muncul begitu data yang dibutuhkan sudah lengkap */
+/** Perkiraan kebutuhan, muncul begitu data yang dibutuhkan sudah lengkap */
 function Estimate({ input }: { input: ProfileInput }) {
+  const { sex, activity, goal } = input;
   const birthDate = toIsoDate(input.birthDate);
-  const height = parseHeight(input.heightCm);
-  const weight = parseWeight(input.weightKg);
-  if (!birthDate || !height || !weight || !input.sex || !input.activity)
+  const heightCm = parseHeight(input.heightCm);
+  const weightKg = parseWeight(input.weightKg);
+  if (!birthDate || !heightCm || !weightKg || !sex || !activity || !goal)
     return null;
   const age = ageFrom(birthDate);
   if (age < MIN_AGE || age > 100) return null;
-
-  const imt = bmi(weight, height);
-  const base = bmr(input.sex, weight, height, age);
-  const total = tdee(base, input.activity);
   return (
-    <Card>
-      <Heading>Perkiraan kebutuhanmu</Heading>
-      <Body>
-        IMT: {imt.toFixed(1).replace(".", ",")} ({bmiCategory(imt)})
-      </Body>
-      <Body>Energi saat istirahat (BMR): {Math.round(base)} kkal per hari</Body>
-      <Body>Kebutuhan harian (TDEE): {Math.round(total)} kkal per hari</Body>
-      <Body muted>
-        Angka ini perkiraan, bukan pengganti konsultasi dengan ahli gizi atau
-        dokter.
-      </Body>
-      {imt < 18.5 && input.goal === "cutting" ? (
-        <Notice>
-          Berat badanmu di bawah normal, jadi target Kurangi lemak tidak
-          disarankan. Pilih target lain atau tanyakan dulu ke dokter.
-        </Notice>
-      ) : null}
-    </Card>
+    <EstimateCard
+      body={{ sex, birthDate, heightCm, weightKg, activity, goal }}
+    />
   );
 }
